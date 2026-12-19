@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "HB+ Workspace",
+    "slug": "hbplus-workspace",
+    "scheme": "hbplus",
+    "ios": {
+      "bundleIdentifier": "fit.hbplus.workspace"
+    },
+    "android": {
+      "package": "fit.hbplus.workspace"
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-web-browser"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "3449ac7c-a1cb-4e3e-9f7c-162448d57395"
+      }
+    },
+    "owner": "neilnr"
+  }
+}
