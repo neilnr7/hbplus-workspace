@@ -1,15 +1,17 @@
 # HB+ Workspace
 
+[Open the web app](https://hbplus-workspace-2d9d.netlify.app/)
+
 A small employee portal built with Expo, React Native for Web and Supabase. Members sign in with Google to see their account. Admins also see a team directory. The mobile and web apps use the same screens and database policies.
 
 ## Run locally
 
 1. Install Node 22.13+ and npm. From the project directory run `npm install`.
 2. Create a fresh Supabase project. In SQL Editor, run `supabase/workspace.sql`, then `supabase/signup.sql`, once each.
-3. In Authentication → Hooks, enable **Before User Created** with `public.workspace_signup` and **Custom Access Token** with `public.workspace_token`. Both hooks are required.
+3. In Authentication  Hooks, enable **Before User Created** with `public.workspace_signup` and **Custom Access Token** with `public.workspace_token`. Both hooks are required.
 4. In Google Cloud, configure the OAuth consent screen and create a **Web application** OAuth client. Add the exact authorized redirect URI shown in Supabase's Google provider settings (normally `https://PROJECT_REF.supabase.co/auth/v1/callback`). For an external app in testing, add each Google account you will test, including the Gmail account used for the rejection case.
-5. Enable Google in Supabase Authentication → Sign In / Providers. Enter the Google client ID and client secret there. Disable email/password, anonymous sign-ins and all other providers. Keep new user signups enabled so eligible employees can join.
-6. In Authentication → URL Configuration set Site URL to `http://localhost:8081`. Add exact redirect URLs `http://localhost:8081/` and `hbplus://callback`. Google returns to Supabase first. Supabase then redirects to one of these app URLs.
+5. Enable Google in Supabase Authentication  Sign In / Providers. Enter the Google client ID and client secret there. Disable email/password, anonymous sign-ins and all other providers. Keep new user signups enabled so eligible employees can join.
+6. In Authentication  URL Configuration set Site URL to `http://localhost:8081`. Add exact redirect URLs `http://localhost:8081/` and `hbplus://callback`. Google returns to Supabase first. Supabase then redirects to one of these app URLs.
 7. Copy `.env.example` to `.env` (PowerShell: `Copy-Item .env.example .env`). Fill in the project URL and **publishable key** from Supabase. The Google secret and Supabase service-role key belong outside the app.
 8. Run `npm run web`. Open `http://localhost:8081`. Restart Expo after editing environment variables. To generate a production web bundle run `npm run build:web`.
 
@@ -51,7 +53,7 @@ Refresh the dashboard to see the directory. To change the allowed domain, update
 | --- | --- |
 | Open /dashboard in a fresh browser tab without a session | Login screen, no profile data |
 | Sign in with a verified @hbplus.fit Google account | Dashboard shows email and role |
-| Select a Gmail account | “Access restricted. Please login using your official domain email.” |
+| Select a Gmail account | "Access restricted. Please login using your official domain email." |
 | Cancel Google sign-in | Login remains available |
 | Refresh the signed-in tab or restart the native app | Valid session opens dashboard |
 | Promote a member and reload | Team directory becomes visible |
@@ -59,5 +61,4 @@ Refresh the dashboard to see the directory. To change the allowed domain, update
 | Log out and revisit /dashboard | Login screen |
 | Repeat login and logout on an emulator | System browser returns control to the app |
 
-A successful end-to-end acceptance test requires an actual Google account in the allowed domain. Repository publishing and hosting are deferred. When deploying the web bundle, configure the host to serve index.html for /dashboard and register the production origin and callback in Supabase.
-
+A successful end-to-end acceptance test requires an actual Google account in the allowed domain. Netlify builds main using netlify.toml. Add https://hbplus-workspace-2d9d.netlify.app/ to the Supabase Auth redirect URLs for production sign-in.
