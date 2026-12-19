@@ -46,3 +46,4 @@ Gmail rejection was checked in the deployed web app and on a physical Android ph
 ## Configure the allowed domain
 
 After running the two setup scripts, run [domain.sql](supabase/domain.sql) in the Supabase SQL Editor. Existing installations only need this last script. Both authentication hooks and the login screen use the same database function. To change the domain, edit the lowercase domain in the first function of that script and rerun it as the project administrator. Enter the domain without an @ prefix. The default is `hbplus.fit`.
+
