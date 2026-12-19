@@ -85,3 +85,4 @@ revoke all on function public.workspace_token(jsonb) from public, anon, authenti
 grant execute on function public.workspace_token(jsonb) to supabase_auth_admin;
 
 commit;
+

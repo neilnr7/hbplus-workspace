@@ -9,3 +9,4 @@ if (!globalThis.crypto.subtle) {
     digest: (algorithm, bytes) => digest(algorithm, bytes),
   };
 }
+

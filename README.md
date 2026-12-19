@@ -41,3 +41,4 @@ where email = 'example@hbplus.fit';
 ## Testing
 
 Gmail rejection was checked in the deployed web app and on a physical Android phone. Opening the live dashboard while signed out also returned to login. To check the member flow, use a verified HB+ Google account, open the dashboard, refresh, then sign out and revisit `/dashboard`. This last check requires an official account.
+

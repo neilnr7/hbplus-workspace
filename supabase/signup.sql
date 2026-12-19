@@ -21,3 +21,4 @@ $$;
 
 revoke all on function public.workspace_signup(jsonb) from public, anon, authenticated;
 grant execute on function public.workspace_signup(jsonb) to supabase_auth_admin;
+

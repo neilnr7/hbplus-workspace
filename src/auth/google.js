@@ -43,3 +43,4 @@ export async function login() {
     if (result.type === 'success') await finishLogin(result.url);
   }
 }
+
