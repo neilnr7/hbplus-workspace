@@ -26,13 +26,19 @@ export default function App() {
       }
       setBusy(true);
       try {
-        const { data, error } = await supabase.from('profiles').select('id,email,role')
-          .eq('id', session.user.id).maybeSingle();
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('id,email,role')
+          .eq('id', session.user.id)
+          .maybeSingle();
         if (error) throw error;
         if (!data) throw new Error(denied);
         let directory = [];
         if (data.role === 'admin') {
-          const result = await supabase.from('profiles').select('email,role').order('email');
+          const result = await supabase
+            .from('profiles')
+            .select('email,role')
+            .order('email');
           if (result.error) throw result.error;
           directory = result.data;
         }
@@ -49,30 +55,51 @@ export default function App() {
     }
 
     async function start() {
-      if (!supabase) { setBusy(false); return; }
+      if (!supabase) {
+        setBusy(false);
+        return;
+      }
       if (web) {
         const url = window.location.href;
-        try { await finishLogin(url); }
-        catch (error) { if (active) setMessage(error.message); }
+        try {
+          await finishLogin(url);
+        } catch (error) {
+          if (active) setMessage(error.message);
+        }
         if (active) window.history.replaceState(null, '', '/');
       }
       if (!active) return;
       subscription = supabase.auth.onAuthStateChange((_event, session) => {
         // Leave the auth callback before making another Supabase request.
-        setTimeout(() => { if (active) loadProfile(session); }, 0);
+        setTimeout(() => {
+          if (active) loadProfile(session);
+        }, 0);
       }).data.subscription;
       if (!web) {
-        const refresh = state => state === 'active' ? supabase.auth.startAutoRefresh() : supabase.auth.stopAutoRefresh();
+        const refresh = (state) =>
+          state === 'active'
+            ? supabase.auth.startAutoRefresh()
+            : supabase.auth.stopAutoRefresh();
         refresh(AppState.currentState);
         lifecycle = AppState.addEventListener('change', refresh);
       }
     }
-    start().catch(error => { if (active) { setMessage(error.message); setBusy(false); } });
-    return () => { active = false; subscription?.unsubscribe(); lifecycle?.remove(); };
+    start().catch((error) => {
+      if (active) {
+        setMessage(error.message);
+        setBusy(false);
+      }
+    });
+    return () => {
+      active = false;
+      subscription?.unsubscribe();
+      lifecycle?.remove();
+    };
   }, []);
 
   useEffect(() => {
-    if (web && !busy) window.history.replaceState(null, '', profile ? '/dashboard' : '/');
+    if (web && !busy)
+      window.history.replaceState(null, '', profile ? '/dashboard' : '/');
   }, [profile, busy]);
 
   async function handleAction() {
@@ -89,9 +116,18 @@ export default function App() {
         if (web) return;
       }
     } catch (error) {
-      setMessage(error.message?.includes('official domain') ? denied : error.message || 'Please try again.');
+      setMessage(
+        error.message?.includes('official domain')
+          ? denied
+          : error.message || 'Please try again.',
+      );
     }
     setBusy(false);
   }
-  return <WorkspaceScreen {...{ profile, members, busy, message }} onAction={handleAction} />;
+  return (
+    <WorkspaceScreen
+      {...{ profile, members, busy, message }}
+      onAction={handleAction}
+    />
+  );
 }

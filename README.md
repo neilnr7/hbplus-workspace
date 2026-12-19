@@ -1,64 +1,43 @@
 # HB+ Workspace
 
-[Open the web app](https://hbplus-workspace-2d9d.netlify.app/)
+[Live app](https://hbplus-workspace-2d9d.netlify.app/)
 
-A small employee portal built with Expo, React Native for Web and Supabase. Members sign in with Google to see their account. Admins also see a team directory. The mobile and web apps use the same screens and database policies.
+A small team portal for people with an `@hbplus.fit` Google account. Members can see their email and role and sign out. Admins can also see the team directory. The browser and mobile apps share the same React Native screens.
 
-## Run locally
+## Run it locally
 
-1. Install Node 22.13+ and npm. From the project directory run `npm install`.
-2. Create a fresh Supabase project. In SQL Editor, run `supabase/workspace.sql`, then `supabase/signup.sql`, once each.
-3. In Authentication  Hooks, enable **Before User Created** with `public.workspace_signup` and **Custom Access Token** with `public.workspace_token`. Both hooks are required.
-4. In Google Cloud, configure the OAuth consent screen and create a **Web application** OAuth client. Add the exact authorized redirect URI shown in Supabase's Google provider settings (normally `https://PROJECT_REF.supabase.co/auth/v1/callback`). For an external app in testing, add each Google account you will test, including the Gmail account used for the rejection case.
-5. Enable Google in Supabase Authentication  Sign In / Providers. Enter the Google client ID and client secret there. Disable email/password, anonymous sign-ins and all other providers. Keep new user signups enabled so eligible employees can join.
-6. In Authentication  URL Configuration set Site URL to `http://localhost:8081`. Add exact redirect URLs `http://localhost:8081/` and `hbplus://callback`. Google returns to Supabase first. Supabase then redirects to one of these app URLs.
-7. Copy `.env.example` to `.env` (PowerShell: `Copy-Item .env.example .env`). Fill in the project URL and **publishable key** from Supabase. The Google secret and Supabase service-role key belong outside the app.
-8. Run `npm run web`. Open `http://localhost:8081`. Restart Expo after editing environment variables. To generate a production web bundle run `npm run build:web`.
+Use Node.js 22.13 or later. From the project folder, run `npm ci`. Copy `.env.example` to `.env` and fill in the URL and publishable key for your Supabase project.
 
-### Android and iOS
+For a fresh backend:
 
-Install Android Studio, JDK 17 and an Android SDK compatible with Expo SDK 54. Start an emulator, then run `npm run android`. On macOS with Xcode, CocoaPods and an available simulator, run `npm run ios`. These commands build a native app with the registered callback scheme. Use the installed app for OAuth testing. The simulator needs access to Google and your hosted Supabase project.
+1. In the Supabase SQL Editor, run [workspace.sql](supabase/workspace.sql), then [signup.sql](supabase/signup.sql), once each.
+2. Under **Authentication → Hooks**, connect **Before User Created** to `public.workspace_signup` and **Custom Access Token** to `public.workspace_token`.
+3. In Google Cloud, configure the consent screen and create a **Web application** OAuth client. Register the callback URL shown by Supabase's Google provider. If the consent screen is in testing mode, add your test accounts in Google Cloud.
+4. In Supabase, enable Google and enter the client ID and secret. Keep new signups enabled and turn off other sign-in providers, including email and anonymous login.
+5. Under **Authentication → URL Configuration**, add `http://localhost:8081/` and `hbplus://callback` to the redirect list. Use the local web address as the Site URL for development. For deployment, set the Site URL to your live web address and add that address, including its trailing slash, to the list.
 
-## How a login works
+| Platform | Command | What you need |
+| --- | --- | --- |
+| Web | `npm run web` | Open the local URL printed by Expo |
+| Android | `npm run android` | Android SDK, JDK 17 and a running emulator or connected device |
+| iOS | `npm run ios` | macOS, Xcode, CocoaPods and an iOS simulator |
 
-1. The login button calls `src/auth/google.js`. Supabase starts Google OAuth using PKCE. Web redirects the current tab. Mobile opens the system authentication browser.
-2. Before creating a user, the signup hook checks the provider and exact email domain, case-insensitively. A subdomain or lookalike suffix fails.
-3. On token issuance and refresh, the token hook checks the server-managed Google identity, its verified email flag, and its match with the account email. It creates or updates a profile, preserving any assigned role. Both hooks return the assignment's domain error when access is denied.
-4. The callback exchanges the code for a session. The client uses tab-scoped session storage on web and Expo SecureStore on mobile. Supabase manages token refresh. The app does not request Google API access beyond sign-in.
-5. `App.js` responds to session changes and reads the member's profile. It renders the dashboard only after an authorized read succeeds. Opening or refreshing `/dashboard` goes through the same guard. Logging out clears the local session.
-6. PostgreSQL row-level security independently checks membership on profile reads. Users can read their own rows. Admins can read the directory. Client accounts have no profile-write privileges.
+For an installable Android APK, the `preview` profile in `eas.json` builds with `npx eas-cli build --platform android --profile preview`. Set the two variables from `.env.example` in the EAS preview environment. Netlify builds the web app from `main` with `npm run build:web` and serves `dist`.
 
-## Code map
+## What happens at sign-in
 
-| File | Responsibility |
-| --- | --- |
-| App.js | Session lifecycle, protected screen selection, profile loading and logout |
-| src/auth/client.js | Supabase configuration and platform storage |
-| src/auth/google.js | Start OAuth and finish the callback |
-| src/screens/WorkspaceScreen.js | Responsive login and dashboard presentation |
-| supabase/signup.sql | Reject ineligible new signups |
-| supabase/workspace.sql | Validate token issuance, store profiles and enforce access policies |
+[src/auth/google.js](src/auth/google.js) opens Google through Supabase. The browser returns to the web app, while Android and iOS return through `hbplus://callback`. The app exchanges the authorization code for a session using PKCE. The Supabase client uses session storage in the browser and SecureStore on mobile.
 
-New users receive the user role. After a member signs in once, a project administrator can promote that account in SQL Editor:
+Supabase enforces the domain rule. Before signup, it checks that the provider is Google and the email domain is exactly `hbplus.fit`, ignoring case. Before issuing or refreshing a token, it checks the verified email on the Google identity against the account email. A personal Gmail account receives “Access restricted. Please login using your official domain email.”
+
+[App.js](App.js) listens for session changes and loads the member's profile before showing the dashboard. Opening `/dashboard` while signed out returns to login. Row-level security lets members read their own profile and admins read the directory. New profiles start with the `user` role. To promote an existing member, run this in the Supabase SQL Editor with their email:
 
 ```sql
-update public.profiles set role = 'admin' where email = 'example@hbplus.fit';
+update public.profiles
+set role = 'admin'
+where email = 'example@hbplus.fit';
 ```
 
-Refresh the dashboard to see the directory. To change the allowed domain, update the exact-domain regex in both SQL functions and the domain label in the screen.
+## Testing
 
-## Acceptance checks
-
-| Action | Expected result |
-| --- | --- |
-| Open /dashboard in a fresh browser tab without a session | Login screen, no profile data |
-| Sign in with a verified @hbplus.fit Google account | Dashboard shows email and role |
-| Select a Gmail account | "Access restricted. Please login using your official domain email." |
-| Cancel Google sign-in | Login remains available |
-| Refresh the signed-in tab or restart the native app | Valid session opens dashboard |
-| Promote a member and reload | Team directory becomes visible |
-| Query profiles with a regular user's token | Only the user's own row is visible |
-| Log out and revisit /dashboard | Login screen |
-| Repeat login and logout on an emulator | System browser returns control to the app |
-
-A successful end-to-end acceptance test requires an actual Google account in the allowed domain. Netlify builds main using netlify.toml. Add https://hbplus-workspace-2d9d.netlify.app/ to the Supabase Auth redirect URLs for production sign-in.
+Gmail rejection was checked in the deployed web app and on a physical Android phone. Opening the live dashboard while signed out also returned to login. To check the member flow, use a verified HB+ Google account, open the dashboard, refresh, then sign out and revisit `/dashboard`. This last check requires an official account.
