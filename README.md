@@ -8,7 +8,7 @@ A small team portal for people with an `@hbplus.fit` Google account. Members can
 
 Use Node.js 22.13 or later. From the project folder, run `npm ci`. Copy `.env.example` to `.env` and fill in the URL and publishable key for your Supabase project.
 
-For a fresh backend:
+For a backend:
 
 1. In the Supabase SQL Editor, run [workspace.sql](supabase/workspace.sql), then [signup.sql](supabase/signup.sql), once each.
 2. Under **Authentication → Hooks**, connect **Before User Created** to `public.workspace_signup` and **Custom Access Token** to `public.workspace_token`.
