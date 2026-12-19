@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { supabase } from '../auth/client';
 import {
   ActivityIndicator,
   Pressable,
@@ -32,6 +33,16 @@ export default function WorkspaceScreen({
   message,
   onAction,
 }) {
+  const [domain, setDomain] = useState('');
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    supabase.rpc('workspace_domain').then(({ data }) => {
+      if (active && typeof data === 'string') setDomain(data);
+    });
+    return () => { active = false; };
+  }, []);
+
   const compact = useWindowDimensions().width < 700;
   return (
     <ScrollView style={s.page} contentContainerStyle={s.container}>
@@ -56,7 +67,7 @@ export default function WorkspaceScreen({
               <View style={s.crossV} />
             </View>
             <Text style={s.panelTitle}>Team access</Text>
-            <Text style={s.domain}>hbplus.fit</Text>
+            {!!domain && <Text style={s.domain}>{domain}</Text>}
           </View>
           <View
             style={[
@@ -70,7 +81,7 @@ export default function WorkspaceScreen({
             <Text style={s.copy}>
               {profile
                 ? 'Your workspace account details.'
-                : 'Sign in with your HB+ Google account to open your workspace.'}
+                : 'Sign in with your work Google account to open your workspace.'}
             </Text>
             {profile && (
               <>
@@ -203,4 +214,3 @@ const s = StyleSheet.create({
     borderRadius: 6,
   },
 });
-
